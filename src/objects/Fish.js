@@ -3,6 +3,7 @@ import { TANK } from '../art/layout.js';
 import { fishKey } from '../art/fish.js';
 import { SPECIES } from '../data/species.js';
 import { createSwimmer, stepSwimmer } from '../systems/swim.js';
+import { puff } from './Puff.js';
 
 const CYCLE = [0, 1, 2, 1];
 const FLOOR = TANK.sandTop + 5;
@@ -31,6 +32,8 @@ export default class Fish {
       yMax: FLOOR - halfH,
     };
     this.swimmer = createSwimmer(this.bounds, this.spec.zone, rand);
+    this.scene = scene;
+    this.boost = 0;
     this.clock = rand() * 1000;
     this.frame = -1;
     this.place();
@@ -43,16 +46,18 @@ export default class Fish {
     this.image.setFlipX(s.facing < 0);
   }
 
-  update(delta, { leader, food, look }) {
+  update(delta, { leader, food, look, calm = 1 }) {
     if (this.egg) return;
     const s = this.swimmer;
+    this.boost = Math.max(0, this.boost - delta / 1000);
     stepSwimmer(s, delta / 1000, {
       bounds: this.bounds,
-      speed: this.spec.speed * look.speed,
+      speed: this.spec.speed * look.speed * (this.boost > 0 ? 2.2 : 1),
       zone: this.spec.zone,
       rand: this.rand,
       leader: leader?.swimmer ?? null,
       food,
+      calm,
     });
     this.clock += delta;
     const moving = Math.hypot(s.vx, s.vy) > 3;
@@ -63,6 +68,28 @@ export default class Fish {
     }
     this.image.setAlpha(look.alpha);
     this.place();
+  }
+
+  hits(x, y) {
+    if (this.egg) return false;
+    const halfW = this.image.width / PX / 2 + 2;
+    const halfH = this.image.height / PX / 2 + 2;
+    return Math.abs(x - this.x) <= halfW && Math.abs(y - this.y) <= halfH;
+  }
+
+  react() {
+    const s = this.swimmer;
+    const side = this.rand() < 0.5 ? -1 : 1;
+    s.wait = 0;
+    s.tx = Math.min(this.bounds.xMax, Math.max(this.bounds.xMin, s.x + side * (26 + this.rand() * 24)));
+    s.ty = Math.min(this.bounds.yMax, Math.max(this.bounds.yMin, s.y + (this.rand() - 0.5) * 16));
+    s.vx = side * this.spec.speed * 2;
+    this.boost = 0.9;
+    puff(this.scene, this.x + s.facing * (this.image.width / PX / 2), this.y);
+  }
+
+  mouth() {
+    return { x: this.x + this.swimmer.facing * (this.image.width / PX / 2), y: this.y };
   }
 
   destroy() {

@@ -9,6 +9,9 @@ import FishTank from '../objects/FishTank.js';
 import Cabinet from '../objects/Cabinet.js';
 import Grime from '../objects/Grime.js';
 import CornerButton from '../objects/CornerButton.js';
+import Motes from '../objects/Motes.js';
+import Droplets from '../objects/Droplets.js';
+import Surprises from '../objects/Surprises.js';
 import { openSettingsPanel } from '../ui/SettingsPanel.js';
 import SlotMarkers from '../objects/SlotMarkers.js';
 import { openDecorPicker } from '../ui/DecorPicker.js';
@@ -38,10 +41,13 @@ export default class AquariumScene extends Phaser.Scene {
     this.lighting = new Lighting(this, this.settings);
     if (tank) {
       this.water = new Water(this, tank);
+      this.motes = new Motes(this);
       this.decor = new TankDecor(this, this.state, tank.id);
       this.bubbles = new Bubbles(this, { source: () => this.decor.airSource(), top: TANK.surfaceY });
       this.fishTank = new FishTank(this, this.state, tank.id);
+      this.surprises = new Surprises(this, { fishTank: this.fishTank });
       this.grime = new Grime(this, this.state, tank.id);
+      this.droplets = new Droplets(this);
       this.markers = new SlotMarkers(this, (i) => this.openSlotPicker(i, tank.id));
       this.hint = this.add
         .text(6 * PX, 3 * PX, t('ui.editHint'), { fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '10px', color: '#9bbcc4' })
@@ -63,7 +69,14 @@ export default class AquariumScene extends Phaser.Scene {
     new CornerButton(this, 'icon_settings', 162, 2, () => openSettingsPanel({ overlay: this.overlay, settings: this.settings }));
 
     const audio = this.registry.get('audio');
+    const welcome = () => {
+      if (!this.state.takeAway() || !tank) return;
+      const care = this.state.careOf();
+      this.registry.get('toast').show(t(care.food < 0.5 || care.clean < 0.5 ? 'ui.welcomeNeeds' : 'ui.welcome'));
+    };
+    welcome();
     const offs = [
+      this.state.on('returned', welcome),
       this.state.on('food', () => audio?.plip()),
       this.state.on('ate', () => audio?.eat()),
       this.state.on('tank', () => {

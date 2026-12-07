@@ -66,3 +66,14 @@ test('schooling fish gather near their leader', () => {
   const s = run(spec, 21, 90, () => ({ leader }));
   assert.ok(Math.abs(s.x - leader.x) < 60);
 });
+
+test('calm swimmers rest longer between swims', () => {
+  const make = () => ({ x: 50, y: 50, vx: 0, vy: 0, tx: 50, ty: 50, wait: 0, facing: 1, bob: 0 });
+  const bounds = { xMin: 0, xMax: 100, yMin: 0, yMax: 100 };
+  const rested = (calm) => {
+    const s = make();
+    stepSwimmer(s, 0.03, { bounds, speed: 10, zone: [0, 1], rand: () => 0.5, calm });
+    return s.wait;
+  };
+  assert.ok(rested(1.8) > rested(1) * 1.7);
+});

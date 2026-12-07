@@ -4,6 +4,7 @@ import { DECOR, SLOT_COUNT } from '../data/decor.js';
 import * as care from '../systems/care.js';
 
 export const VERSION = 3;
+export const AWAY_MS = 30 * 60 * 1000;
 
 const nextIdOf = (fish) => fish.reduce((max, f) => Math.max(max, f.id), 0) + 1;
 
@@ -30,6 +31,7 @@ export default class GameState {
     if (this.current) this.setups[this.current] ??= createSetup(this.current);
     this.listeners = {};
     this.statClock = 0;
+    this.away = 0;
   }
 
   on(event, listener) {
@@ -83,6 +85,16 @@ export default class GameState {
     if (!setup) return;
     setup.care = care.catchUp(setup.care, milliseconds / 1000, this.fillOf(this.current), setup.fish.length > 0);
     this.emit('stats', { tankId: this.current });
+    if (milliseconds >= AWAY_MS) {
+      this.away = milliseconds;
+      this.emit('returned', { ms: milliseconds });
+    }
+  }
+
+  takeAway() {
+    const ms = this.away;
+    this.away = 0;
+    return ms;
   }
 
   eat(tankId, fishId) {

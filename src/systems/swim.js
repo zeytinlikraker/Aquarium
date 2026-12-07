@@ -24,7 +24,7 @@ export function pickTarget(s, bounds, zone, rand, leader) {
   s.ty = clamp(s.y + (rand() - 0.5) * 60, lo, hi);
 }
 
-export function stepSwimmer(s, dt, { bounds, speed, zone, rand, leader = null, food = null }) {
+export function stepSwimmer(s, dt, { bounds, speed, zone, rand, leader = null, food = null, calm = 1 }) {
   s.bob += dt * 2;
   const seeking = Boolean(food);
   if (seeking) {
@@ -43,7 +43,7 @@ export function stepSwimmer(s, dt, { bounds, speed, zone, rand, leader = null, f
     const dy = s.ty - s.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 2 && !seeking) {
-      s.wait = 0.6 + rand() * 3;
+      s.wait = (0.6 + rand() * 3) * calm;
     } else if (dist > 0.001) {
       const top = speed * (seeking ? 1.7 : 1) * Math.min(1, dist / 20 + 0.3);
       desiredX = (dx / dist) * top;

@@ -49,6 +49,12 @@ export default class FishTank {
     const x = pointer.x / PX;
     const y = pointer.y / PX;
     if (x < w.x || x > w.x + w.w || y < TANK.glass.y || y > w.y + w.h) return;
+    const touched = this.fish.find((f) => f.hits(x, y));
+    if (touched) {
+      touched.react();
+      this.scene.registry.get('audio')?.bubble(true);
+      return;
+    }
     if (this.scene.time.now - this.lastDrop < DROP_COOLDOWN) return;
     this.lastDrop = this.scene.time.now;
     this.state.feed(this.tankId, x);
@@ -67,7 +73,10 @@ export default class FishTank {
   update(time, delta) {
     const care = this.state.careOf(this.tankId);
     const hungry = !isFull(care);
-    const look = fishLook(care.food);
+    const night = this.scene.lighting?.period === 'night';
+    const mood = fishLook(care.food);
+    const look = { alpha: mood.alpha, speed: mood.speed * (night ? 0.75 : 1) };
+    const calm = night ? 1.8 : 1;
     for (const fish of this.fish) {
       if (fish.egg) continue;
       const leader = fish.spec.school ? this.fish.find((o) => o !== fish && !o.egg && o.spec === fish.spec) : null;
@@ -80,7 +89,7 @@ export default class FishTank {
         this.state.eat(this.tankId, fish.record.id);
         food = null;
       }
-      fish.update(delta, { leader, food, look });
+      fish.update(delta, { leader, food, look, calm });
     }
 
     const before = this.flakes;

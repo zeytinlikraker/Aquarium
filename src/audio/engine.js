@@ -66,8 +66,8 @@ export default class AudioEngine {
     voice[name](this.ctx, this.sfx, ...args);
   }
 
-  bubble() {
-    if (Math.random() < 0.45) this.play('bubble', 150);
+  bubble(always = false) {
+    if (always || Math.random() < 0.45) this.play('bubble', 150);
   }
 
   plip() {

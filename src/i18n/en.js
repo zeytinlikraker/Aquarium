@@ -1,5 +1,9 @@
 export default {
   'game.title': 'Aquarium',
+  'title.hungry': 'Aquarium · snack time?',
+  'title.dirty': 'Aquarium · could use a rinse',
+  'ui.welcome': 'Welcome back. The fish are glad to see you.',
+  'ui.welcomeNeeds': 'Welcome back. A little food and a rinse would be nice.',
   'ui.chooseTank': 'Choose your tank',
   'ui.chooseTankHint': 'Pick a style to begin. You can change it any time.',
   'ui.changeTankHint': 'Each tank keeps its own decor and fish.',

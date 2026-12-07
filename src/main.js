@@ -7,6 +7,8 @@ import { createState, safeStorage } from './core/setup.js';
 import Overlay from './ui/Overlay.js';
 import Settings from './core/Settings.js';
 import AudioEngine from './audio/engine.js';
+import Toast from './ui/Toast.js';
+import { watchTitle } from './ui/pageTitle.js';
 
 document.title = t('game.title');
 
@@ -27,11 +29,14 @@ new Phaser.Game({
   callbacks: {
     preBoot: (game) => {
       const storage = safeStorage();
-      game.registry.set('state', createState(location.search, storage));
+      const state = createState(location.search, storage);
+      game.registry.set('state', state);
+      watchTitle(state);
       const settings = new Settings(storage);
       game.registry.set('settings', settings);
       game.registry.set('audio', new AudioEngine(settings));
       game.registry.set('overlay', new Overlay(document.getElementById('game-wrapper')));
+      game.registry.set('toast', new Toast(document.getElementById('game-wrapper')));
     },
   },
   scene: [BootScene, AquariumScene],

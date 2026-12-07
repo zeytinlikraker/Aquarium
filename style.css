@@ -267,3 +267,29 @@ body {
 .panel .time-choices button.current {
   border-color: #e0c36a;
 }
+
+.toast {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  max-width: min(320px, calc(100% - 32px));
+  padding: 8px 14px;
+  transform: translate(-50%, -8px);
+  opacity: 0;
+  transition: opacity 0.5s, transform 0.5s;
+  background: rgba(20, 48, 59, 0.92);
+  border: 2px solid #3f7f8c;
+  color: #e6f1f2;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast[hidden] {
+  display: none;
+}
