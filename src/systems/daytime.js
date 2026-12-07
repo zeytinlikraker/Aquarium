@@ -8,3 +8,7 @@ export function periodAt(hour) {
 export function currentPeriod(date = new Date()) {
   return periodAt(date.getHours());
 }
+
+export function resolvePeriod(setting, date = new Date()) {
+  return setting && setting !== 'auto' ? setting : currentPeriod(date);
+}

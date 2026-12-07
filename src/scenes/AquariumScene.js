@@ -8,6 +8,8 @@ import Bubbles from '../objects/Bubbles.js';
 import FishTank from '../objects/FishTank.js';
 import Cabinet from '../objects/Cabinet.js';
 import Grime from '../objects/Grime.js';
+import CornerButton from '../objects/CornerButton.js';
+import { openSettingsPanel } from '../ui/SettingsPanel.js';
 import SlotMarkers from '../objects/SlotMarkers.js';
 import { openDecorPicker } from '../ui/DecorPicker.js';
 import { openFishPanel } from '../ui/FishPanel.js';
@@ -23,6 +25,7 @@ export default class AquariumScene extends Phaser.Scene {
   create() {
     this.state = this.registry.get('state');
     this.overlay = this.registry.get('overlay');
+    this.settings = this.registry.get('settings');
     if (!this.registry.has('previews')) {
       this.registry.set('previews', buildTankPreviews(this));
       this.registry.set('decorPreviews', buildDecorPreviews(this));
@@ -32,7 +35,7 @@ export default class AquariumScene extends Phaser.Scene {
 
     const tank = TANKS[this.state.current];
     this.add.image(0, 0, 'room').setOrigin(0).setDepth(0);
-    this.lighting = new Lighting(this);
+    this.lighting = new Lighting(this, this.settings);
     if (tank) {
       this.water = new Water(this, tank);
       this.decor = new TankDecor(this, this.state, tank.id);
@@ -56,6 +59,8 @@ export default class AquariumScene extends Phaser.Scene {
         tank: () => this.openPicker(),
       });
     }
+
+    new CornerButton(this, 'icon_settings', 162, 2, () => openSettingsPanel({ overlay: this.overlay, settings: this.settings }));
 
     const offs = [
       this.state.on('tank', () => {

@@ -5,6 +5,7 @@ import BootScene from './scenes/BootScene.js';
 import AquariumScene from './scenes/AquariumScene.js';
 import { createState, safeStorage } from './core/setup.js';
 import Overlay from './ui/Overlay.js';
+import Settings from './core/Settings.js';
 
 document.title = t('game.title');
 
@@ -24,7 +25,9 @@ new Phaser.Game({
   },
   callbacks: {
     preBoot: (game) => {
-      game.registry.set('state', createState(location.search, safeStorage()));
+      const storage = safeStorage();
+      game.registry.set('state', createState(location.search, storage));
+      game.registry.set('settings', new Settings(storage));
       game.registry.set('overlay', new Overlay(document.getElementById('game-wrapper')));
     },
   },

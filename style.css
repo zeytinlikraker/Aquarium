@@ -235,3 +235,35 @@ body {
 .cap-seg.filled {
   background: #5cc8c0;
 }
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting-head {
+  display: flex;
+  justify-content: space-between;
+  color: #9bbcc4;
+}
+
+.setting input[type="range"] {
+  width: 100%;
+  accent-color: #5cc8c0;
+}
+
+.time-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.panel .time-choices button {
+  padding: 8px 2px;
+  font-size: 11px;
+}
+
+.panel .time-choices button.current {
+  border-color: #e0c36a;
+}
