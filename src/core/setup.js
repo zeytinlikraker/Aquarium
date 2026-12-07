@@ -13,6 +13,23 @@ export function safeStorage() {
   }
 }
 
+const STATS_SAVE_MS = 30000;
+
+function watchVisibility(state, manager) {
+  if (typeof document === 'undefined') return;
+  let hiddenAt = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      manager.save(state);
+    } else if (hiddenAt !== null) {
+      state.catchUp(Date.now() - hiddenAt);
+      hiddenAt = null;
+    }
+  });
+  window.addEventListener('pagehide', () => manager.save(state));
+}
+
 export function createState(search, storage) {
   const params = new URLSearchParams(search);
   if (params.has('demo')) {
@@ -26,7 +43,16 @@ export function createState(search, storage) {
     return state;
   }
   const manager = new SaveManager(storage);
-  const state = new GameState(manager.load());
-  for (const event of ['tank', 'fish', 'decor']) state.on(event, () => manager.save(state));
+  const save = manager.load();
+  const state = new GameState(save);
+  if (save?.savedAt) state.catchUp(Date.now() - save.savedAt);
+  for (const event of ['tank', 'fish', 'decor', 'cleaned']) state.on(event, () => manager.save(state));
+  let lastSave = Date.now();
+  state.on('stats', () => {
+    if (Date.now() - lastSave < STATS_SAVE_MS) return;
+    lastSave = Date.now();
+    manager.save(state);
+  });
+  watchVisibility(state, manager);
   return state;
 }

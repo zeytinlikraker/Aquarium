@@ -1,6 +1,7 @@
 import { PX } from '../art/pixel.js';
 import { TANK } from '../art/layout.js';
 import { FOOD, createPinch, stepFlakes, nearestFlake, canEat } from '../systems/food.js';
+import { isFull, fishLook } from '../systems/care.js';
 import Fish from './Fish.js';
 
 const FLOOR = TANK.sandTop + 3;
@@ -64,22 +65,28 @@ export default class FishTank {
   }
 
   update(time, delta) {
+    const care = this.state.careOf(this.tankId);
+    const hungry = !isFull(care);
+    const look = fishLook(care.food);
     for (const fish of this.fish) {
       if (fish.egg) continue;
       const leader = fish.spec.school ? this.fish.find((o) => o !== fish && !o.egg && o.spec === fish.spec) : null;
-      const target = nearestFlake(this.flakes, fish.x, fish.y);
+      const target = hungry ? nearestFlake(this.flakes, fish.x, fish.y) : null;
       let food = target;
       if (target && canEat(fish, target)) {
         this.flakes = this.flakes.filter((f) => f !== target);
         this.sprites.get(target)?.destroy();
         this.sprites.delete(target);
-        this.state.emit('ate', { tankId: this.tankId, fishId: fish.record.id });
+        this.state.eat(this.tankId, fish.record.id);
         food = null;
       }
-      fish.update(delta, { leader, food });
+      fish.update(delta, { leader, food, look });
     }
 
-    this.flakes = stepFlakes(this.flakes, delta / 1000, FLOOR);
+    const before = this.flakes;
+    this.flakes = stepFlakes(before, delta / 1000, FLOOR);
+    const wasted = before.filter((f) => f.settled && !this.flakes.includes(f)).length;
+    if (wasted) this.state.waste(this.tankId, wasted);
     for (const [flake, sprite] of this.sprites) {
       if (!this.flakes.includes(flake)) {
         sprite.destroy();

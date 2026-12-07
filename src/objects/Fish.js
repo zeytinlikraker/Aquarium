@@ -43,12 +43,12 @@ export default class Fish {
     this.image.setFlipX(s.facing < 0);
   }
 
-  update(delta, { leader, food }) {
+  update(delta, { leader, food, look }) {
     if (this.egg) return;
     const s = this.swimmer;
     stepSwimmer(s, delta / 1000, {
       bounds: this.bounds,
-      speed: this.spec.speed,
+      speed: this.spec.speed * look.speed,
       zone: this.spec.zone,
       rand: this.rand,
       leader: leader?.swimmer ?? null,
@@ -61,6 +61,7 @@ export default class Fish {
       this.frame = frame;
       this.image.setTexture(fishKey(this.record.species, this.record.stage, frame));
     }
+    this.image.setAlpha(look.alpha);
     this.place();
   }
 

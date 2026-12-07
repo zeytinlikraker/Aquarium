@@ -170,3 +170,40 @@ test('species stay in their own tank types', () => {
   assert.ok(state.addFish('night', 'moon_jelly'));
   assert.equal(state.addFish('freshwater', 'moon_jelly'), null);
 });
+
+test('care: ticking, eating, wasting and cleaning change the current tank only', () => {
+  const state = new GameState();
+  state.chooseTank('freshwater');
+  state.addFish('freshwater', 'guppy');
+  state.chooseTank('reef');
+  const events = [];
+  state.on('stats', () => events.push('stats'));
+  state.on('cleaned', () => events.push('cleaned'));
+  state.tick(3600);
+  assert.ok(state.careOf('reef').clean < 1);
+  assert.equal(state.careOf('reef').food, 1, 'no fish means no hunger');
+  assert.equal(state.careOf('freshwater').clean, 1, 'other tanks stand still');
+  state.chooseTank('freshwater');
+  state.tick(3600);
+  assert.ok(state.careOf('freshwater').food < 1);
+  const before = state.careOf().food;
+  state.eat('freshwater', 1);
+  assert.ok(state.careOf().food > before);
+  const clean = state.careOf().clean;
+  state.waste('freshwater', 5);
+  assert.ok(state.careOf().clean < clean);
+  assert.ok(state.cleanTank('freshwater'));
+  assert.equal(state.careOf().clean, 1);
+  assert.ok(events.includes('cleaned'));
+  assert.ok(!state.cleanTank('nowhere'));
+});
+
+test('care survives a snapshot round trip', () => {
+  const state = new GameState();
+  state.chooseTank('cold');
+  state.addFish('cold', 'koi');
+  state.tick(7200);
+  const copy = new GameState(JSON.parse(JSON.stringify(state.snapshot())));
+  assert.ok(Math.abs(copy.careOf().food - state.careOf().food) < 0.001);
+  assert.ok(Math.abs(copy.careOf().clean - state.careOf().clean) < 0.001);
+});

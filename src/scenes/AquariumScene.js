@@ -6,7 +6,8 @@ import Water from '../objects/Water.js';
 import TankDecor from '../objects/TankDecor.js';
 import Bubbles from '../objects/Bubbles.js';
 import FishTank from '../objects/FishTank.js';
-import HudButton from '../objects/HudButton.js';
+import Cabinet from '../objects/Cabinet.js';
+import Grime from '../objects/Grime.js';
 import SlotMarkers from '../objects/SlotMarkers.js';
 import { openDecorPicker } from '../ui/DecorPicker.js';
 import { openFishPanel } from '../ui/FishPanel.js';
@@ -37,9 +38,8 @@ export default class AquariumScene extends Phaser.Scene {
       this.decor = new TankDecor(this, this.state, tank.id);
       this.bubbles = new Bubbles(this, { source: () => this.decor.airSource(), top: TANK.surfaceY });
       this.fishTank = new FishTank(this, this.state, tank.id);
+      this.grime = new Grime(this, this.state, tank.id);
       this.markers = new SlotMarkers(this, (i) => this.openSlotPicker(i, tank.id));
-      this.decorButton = new HudButton(this, 'icon_decor', 148, 2, () => this.toggleEditing());
-      new HudButton(this, 'icon_fish', 134, 2, () => this.openFishPanel(tank.id));
       this.hint = this.add
         .text(6 * PX, 3 * PX, t('ui.editHint'), { fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '10px', color: '#9bbcc4' })
         .setDepth(30)
@@ -47,7 +47,15 @@ export default class AquariumScene extends Phaser.Scene {
       this.updateHint();
     }
     this.add.image(0, 0, 'tank_front').setOrigin(0).setDepth(20);
-    new HudButton(this, 'icon_tank', 162, 2, () => this.openPicker());
+    if (tank) {
+      this.cabinet = new Cabinet(this, this.state, tank.id, {
+        feed: () => this.state.feed(tank.id, TANK.water.x + 20 + Math.random() * (TANK.water.w - 40)),
+        clean: () => this.grime.clean(),
+        decor: () => this.toggleEditing(),
+        fish: () => this.openFishPanel(tank.id),
+        tank: () => this.openPicker(),
+      });
+    }
 
     const offs = [
       this.state.on('tank', () => {
@@ -60,10 +68,14 @@ export default class AquariumScene extends Phaser.Scene {
     if (!tank) this.openPicker();
   }
 
+  update(time, delta) {
+    if (this.fishTank) this.state.tick(delta / 1000);
+  }
+
   toggleEditing() {
     this.editing = !this.editing;
     this.markers.setVisible(this.editing);
-    this.decorButton.setActive(this.editing);
+    this.cabinet.buttons.decor.setActive(this.editing);
     this.updateHint();
   }
 

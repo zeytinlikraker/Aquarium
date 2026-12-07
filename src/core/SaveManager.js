@@ -2,6 +2,7 @@ import { TANKS } from '../data/tanks.js';
 import { SPECIES, STAGES, TANK_CAPACITY } from '../data/species.js';
 import { DECOR, SLOT_COUNT } from '../data/decor.js';
 import { VERSION } from './GameState.js';
+import { newCare } from '../systems/care.js';
 
 export const SAVE_KEY = 'aquarium_save';
 export const BACKUP_KEY = 'aquarium_save_backup';
@@ -34,6 +35,11 @@ function cleanDecor(list, tankId) {
   });
 }
 
+function cleanCare(raw) {
+  const unit = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1);
+  return raw && typeof raw === 'object' ? { food: unit(raw.food), clean: unit(raw.clean) } : newCare();
+}
+
 export function parseSave(raw) {
   let data;
   try {
@@ -46,11 +52,12 @@ export function parseSave(raw) {
   for (const id of Object.keys(TANKS)) {
     const setup = data.setups?.[id];
     if (setup && typeof setup === 'object') {
-      setups[id] = { fish: cleanFish(setup.fish, id), decor: cleanDecor(setup.decor, id) ?? [...TANKS[id].defaultDecor] };
+      setups[id] = { fish: cleanFish(setup.fish, id), decor: cleanDecor(setup.decor, id) ?? [...TANKS[id].defaultDecor], care: cleanCare(setup.care) };
     }
   }
   const tank = typeof data.tank === 'string' && TANKS[data.tank] ? data.tank : null;
-  return { version: VERSION, tank, setups };
+  const savedAt = Number.isFinite(data.savedAt) && data.savedAt > 0 ? data.savedAt : null;
+  return { version: VERSION, tank, savedAt, setups };
 }
 
 export default class SaveManager {

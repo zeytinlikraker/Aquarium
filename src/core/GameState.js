@@ -1,8 +1,9 @@
 import { SPECIES, TANK_CAPACITY } from '../data/species.js';
 import { TANKS } from '../data/tanks.js';
 import { DECOR, SLOT_COUNT } from '../data/decor.js';
+import * as care from '../systems/care.js';
 
-export const VERSION = 2;
+export const VERSION = 3;
 
 const nextIdOf = (fish) => fish.reduce((max, f) => Math.max(max, f.id), 0) + 1;
 
@@ -11,7 +12,7 @@ export function capacityUsed(fish) {
 }
 
 function createSetup(tankId) {
-  return { nextId: 1, fish: [], decor: [...TANKS[tankId].defaultDecor] };
+  return { nextId: 1, fish: [], decor: [...TANKS[tankId].defaultDecor], care: care.newCare() };
 }
 
 export default class GameState {
@@ -22,11 +23,13 @@ export default class GameState {
         fish: setup.fish.map((f) => ({ ...f })),
         nextId: nextIdOf(setup.fish),
         decor: [...(setup.decor ?? TANKS[id].defaultDecor)],
+        care: { ...(setup.care ?? care.newCare()) },
       };
     }
     this.current = save?.tank ?? null;
     if (this.current) this.setups[this.current] ??= createSetup(this.current);
     this.listeners = {};
+    this.statClock = 0;
   }
 
   on(event, listener) {
@@ -54,6 +57,56 @@ export default class GameState {
 
   fishOf(tankId = this.current) {
     return this.setups[tankId]?.fish ?? [];
+  }
+
+  careOf(tankId = this.current) {
+    return this.setups[tankId]?.care ?? null;
+  }
+
+  fillOf(tankId) {
+    return capacityUsed(this.fishOf(tankId)) / TANK_CAPACITY;
+  }
+
+  tick(seconds) {
+    const setup = this.setups[this.current];
+    if (!setup) return;
+    setup.care = care.decay(setup.care, seconds, this.fillOf(this.current), setup.fish.length > 0);
+    this.statClock += seconds;
+    if (this.statClock >= 1) {
+      this.statClock = 0;
+      this.emit('stats', { tankId: this.current });
+    }
+  }
+
+  catchUp(milliseconds) {
+    const setup = this.setups[this.current];
+    if (!setup) return;
+    setup.care = care.catchUp(setup.care, milliseconds / 1000, this.fillOf(this.current), setup.fish.length > 0);
+    this.emit('stats', { tankId: this.current });
+  }
+
+  eat(tankId, fishId) {
+    const setup = this.setups[tankId];
+    if (!setup) return;
+    setup.care = care.eat(setup.care);
+    this.emit('ate', { tankId, fishId });
+    this.emit('stats', { tankId });
+  }
+
+  waste(tankId, flakes) {
+    const setup = this.setups[tankId];
+    if (!setup || flakes <= 0) return;
+    setup.care = care.waste(setup.care, flakes);
+    this.emit('stats', { tankId });
+  }
+
+  cleanTank(tankId) {
+    const setup = this.setups[tankId];
+    if (!setup) return false;
+    setup.care = { ...setup.care, clean: 1 };
+    this.emit('stats', { tankId });
+    this.emit('cleaned', { tankId });
+    return true;
   }
 
   decorOf(tankId = this.current) {
@@ -109,14 +162,15 @@ export default class GameState {
     return true;
   }
 
-  snapshot() {
+  snapshot(now = Date.now()) {
     const setups = {};
     for (const [id, setup] of Object.entries(this.setups)) {
       setups[id] = {
         fish: setup.fish.map(({ id: fishId, species, stage }) => ({ id: fishId, species, stage })),
         decor: [...setup.decor],
+        care: { food: Math.round(setup.care.food * 1000) / 1000, clean: Math.round(setup.care.clean * 1000) / 1000 },
       };
     }
-    return { version: VERSION, tank: this.current, setups };
+    return { version: VERSION, tank: this.current, savedAt: now, setups };
   }
 }

@@ -57,7 +57,7 @@ test('unknown fields, tanks, species and stages are dropped', () => {
       atlantis: { fish: [] },
     },
   }));
-  assert.equal(save.version, 2);
+  assert.equal(save.version, 3);
   assert.equal(save.tank, 'freshwater');
   assert.deepEqual(save.setups.freshwater.fish, [{ id: 1, species: 'guppy', stage: 'adult' }]);
   assert.equal(Object.keys(save.setups).length, 1);
@@ -99,14 +99,16 @@ test('missing or malformed decor falls back to the tank defaults', () => {
   assert.deepEqual(save.setups.night.decor, ['glow_plant', 'airstone', 'crystal', 'driftwood', 'glow_plant', 'lighthouse']);
 });
 
-test('new saves are written as version 2 with decor', () => {
+test('new saves are written as version 3 with decor, care and a timestamp', () => {
   const storage = fakeStorage();
   const state = new GameState();
   state.chooseTank('cold');
   new SaveManager(storage).save(state);
   const written = JSON.parse(storage.data[SAVE_KEY]);
-  assert.equal(written.version, 2);
+  assert.equal(written.version, 3);
   assert.equal(written.setups.cold.decor.length, 6);
+  assert.deepEqual(written.setups.cold.care, { food: 1, clean: 1 });
+  assert.ok(written.savedAt > 0);
 });
 
 import { createState } from '../src/core/setup.js';
@@ -129,4 +131,38 @@ test('demo mode never touches storage', () => {
   assert.equal(state.current, 'reef');
   state.setDecor('reef', 0, 'starfish');
   assert.equal(storage.data[SAVE_KEY], undefined);
+});
+
+test('care values load, are clamped, and old saves start full', () => {
+  const save = parseSave(JSON.stringify({
+    version: 3,
+    tank: 'reef',
+    savedAt: 12345,
+    setups: { reef: { fish: [], care: { food: 0.4, clean: 7 } }, cold: { fish: [], care: 'nope' }, night: { fish: [] } },
+  }));
+  assert.equal(save.savedAt, 12345);
+  assert.deepEqual(save.setups.reef.care, { food: 0.4, clean: 1 });
+  assert.deepEqual(save.setups.cold.care, { food: 1, clean: 1 });
+  assert.deepEqual(save.setups.night.care, { food: 1, clean: 1 });
+  assert.equal(parseSave(JSON.stringify({ version: 2, tank: 'reef', setups: {} })).savedAt, null);
+});
+
+test('time away dirties and starves the current tank, with a floor', () => {
+  const storage = fakeStorage();
+  const state = new GameState();
+  state.chooseTank('reef');
+  state.addFish('reef', 'clownfish');
+  state.tick(3600);
+  const manager = new SaveManager(storage);
+  const raw = JSON.parse(JSON.stringify(state.snapshot(Date.now() - 3 * 3600 * 1000)));
+  storage.data[SAVE_KEY] = JSON.stringify(raw);
+  const back = createState('', storage);
+  const care = back.careOf();
+  assert.ok(care.food < state.careOf().food - 0.5, 'three hours away eats most of the food');
+  assert.ok(care.food >= 0.15 && care.clean >= 0.15);
+  raw.savedAt = Date.now() - 400 * 3600 * 1000;
+  storage.data[SAVE_KEY] = JSON.stringify(raw);
+  const long = createState('', storage).careOf();
+  assert.equal(long.food, 0.15);
+  assert.ok(manager);
 });

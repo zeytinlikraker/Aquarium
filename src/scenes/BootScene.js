@@ -10,6 +10,7 @@ import { buildColdDecorTextures } from '../art/coldDecor.js';
 import { buildNightDecorTextures } from '../art/nightDecor.js';
 import { buildGlowTextures } from '../art/glow.js';
 import { buildSlotTextures } from '../art/slots.js';
+import { buildCareTextures } from '../art/care.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -30,6 +31,7 @@ export default class BootScene extends Phaser.Scene {
     buildNightDecorTextures(this);
     buildGlowTextures(this);
     buildSlotTextures(this);
+    buildCareTextures(this);
     this.scene.start('AquariumScene');
   }
 }
