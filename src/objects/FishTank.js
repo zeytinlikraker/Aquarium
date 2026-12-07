@@ -36,6 +36,7 @@ export default class FishTank {
   }
 
   onPointer(pointer) {
+    if (this.scene.editing) return;
     const w = TANK.water;
     const x = pointer.x / PX;
     const y = pointer.y / PX;

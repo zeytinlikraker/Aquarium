@@ -1,31 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TANKS } from '../src/data/tanks.js';
+import { TANKS, TANK_IDS } from '../src/data/tanks.js';
+import { SPECIES, SPECIES_IDS, TANK_CAPACITY } from '../src/data/species.js';
+import { DECOR, DECOR_IDS, SLOTS, SLOT_COUNT, ROW_Y, SWAY_FRAMES, decorKey, decorFor } from '../src/data/decor.js';
+import { FISH_ART } from '../src/art/fishArt.js';
+import { PLANT_FRAMES } from '../src/art/plants.js';
 import { TANK } from '../src/art/layout.js';
-import { PLANT_TYPES } from '../src/art/plants.js';
 import { rng } from '../src/art/random.js';
-
-const SOLID = ['rock_big', 'rock_small', 'driftwood'];
-
-test('every decor item is known and sits inside the tank', () => {
-  for (const tank of Object.values(TANKS)) {
-    for (const item of tank.decor) {
-      assert.ok(PLANT_TYPES.includes(item.type) || SOLID.includes(item.type), item.type);
-      assert.ok(['back', 'mid', 'front'].includes(item.layer));
-      assert.ok(item.x > TANK.water.x && item.x < TANK.water.x + TANK.water.w);
-      assert.ok(item.y >= TANK.sandTop && item.y <= TANK.water.y + TANK.water.h);
-    }
-  }
-});
 
 test('rng is deterministic per seed', () => {
   const a = rng(5);
   const b = rng(5);
   for (let i = 0; i < 10; i++) assert.equal(a(), b());
 });
-
-import { SPECIES_IDS } from '../src/data/species.js';
-import { FISH_ART } from '../src/art/fishArt.js';
 
 test('every species has art with the required parts', () => {
   for (const id of SPECIES_IDS) {
@@ -36,9 +23,6 @@ test('every species has art with the required parts', () => {
     assert.ok(art.eye.size === 1 || art.eye.size === 2, id);
   }
 });
-
-import { TANK_IDS } from '../src/data/tanks.js';
-import { SPECIES, TANK_CAPACITY } from '../src/data/species.js';
 
 test('every tank type is fully described', () => {
   assert.deepEqual(TANK_IDS, ['freshwater', 'reef', 'cold', 'night']);
@@ -56,9 +40,37 @@ test('every tank type is fully described', () => {
     }
     assert.ok(used <= TANK_CAPACITY);
     for (const f of tank.previewFish) assert.ok(SPECIES[f.species]);
+    for (const d of tank.preview) assert.ok(d.x >= 0 && d.x < 164);
   }
 });
 
 test('species only reference real tank types', () => {
   for (const spec of Object.values(SPECIES)) for (const id of spec.tanks) assert.ok(TANKS[id], id);
+});
+
+test('slots fit inside the glass and decor definitions are consistent', () => {
+  assert.equal(SLOTS.length, SLOT_COUNT);
+  for (const slot of SLOTS) {
+    assert.ok(slot.x > TANK.water.x && slot.x < TANK.water.x + TANK.water.w);
+    assert.ok(ROW_Y[slot.row] >= TANK.sandTop && ROW_Y[slot.row] <= TANK.water.y + TANK.water.h);
+  }
+  assert.equal(SWAY_FRAMES, PLANT_FRAMES);
+  for (const id of DECOR_IDS) {
+    const item = DECOR[id];
+    assert.ok(item.frames >= 1 && item.tanks.length > 0, id);
+    for (const tank of item.tanks) assert.ok(TANKS[tank], `${id} -> ${tank}`);
+    assert.equal(decorKey(id, 0), item.frames > 1 ? `${item.key}_0` : item.key);
+    if (item.glow) assert.ok(item.glow.tex.startsWith('glow_'));
+  }
+});
+
+test('every tank has a valid default layout and its own catalog', () => {
+  for (const id of TANK_IDS) {
+    const layout = TANKS[id].defaultDecor;
+    assert.equal(layout.length, SLOT_COUNT);
+    for (const item of layout) assert.ok(item === null || DECOR[item].tanks.includes(id), `${item} in ${id}`);
+    assert.equal(layout.filter((item) => DECOR[item]?.unique).length, new Set(layout.filter((item) => DECOR[item]?.unique)).size);
+    assert.ok(decorFor(id).length >= 6, `${id} has a catalog`);
+  }
+  assert.ok(decorFor('reef').includes('shipwreck') && !decorFor('reef').includes('grass'));
 });

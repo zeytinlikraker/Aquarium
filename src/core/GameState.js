@@ -1,7 +1,8 @@
 import { SPECIES, TANK_CAPACITY } from '../data/species.js';
 import { TANKS } from '../data/tanks.js';
+import { DECOR, SLOT_COUNT } from '../data/decor.js';
 
-export const VERSION = 1;
+export const VERSION = 2;
 
 const nextIdOf = (fish) => fish.reduce((max, f) => Math.max(max, f.id), 0) + 1;
 
@@ -11,14 +12,18 @@ export function capacityUsed(fish) {
 
 function createSetup(tankId) {
   const fish = TANKS[tankId].starters.map((species, i) => ({ id: i + 1, species, stage: 'adult' }));
-  return { nextId: fish.length + 1, fish };
+  return { nextId: fish.length + 1, fish, decor: [...TANKS[tankId].defaultDecor] };
 }
 
 export default class GameState {
   constructor(save = null) {
     this.setups = {};
     for (const [id, setup] of Object.entries(save?.setups ?? {})) {
-      this.setups[id] = { fish: setup.fish.map((f) => ({ ...f })), nextId: nextIdOf(setup.fish) };
+      this.setups[id] = {
+        fish: setup.fish.map((f) => ({ ...f })),
+        nextId: nextIdOf(setup.fish),
+        decor: [...(setup.decor ?? TANKS[id].defaultDecor)],
+      };
     }
     this.current = save?.tank ?? null;
     if (this.current) this.setups[this.current] ??= createSetup(this.current);
@@ -52,6 +57,25 @@ export default class GameState {
     return this.setups[tankId]?.fish ?? [];
   }
 
+  decorOf(tankId = this.current) {
+    return this.setups[tankId]?.decor ?? [];
+  }
+
+  setDecor(tankId, slot, itemId) {
+    const setup = this.setups[tankId];
+    if (!setup || !Number.isInteger(slot) || slot < 0 || slot >= SLOT_COUNT) return false;
+    if (itemId !== null) {
+      const item = DECOR[itemId];
+      if (!item || !item.tanks.includes(tankId)) return false;
+      if (item.unique) setup.decor.forEach((id, i) => { if (id === itemId && i !== slot) setup.decor[i] = null; });
+    }
+    const before = setup.decor.join('|');
+    setup.decor[slot] = itemId;
+    if (setup.decor.join('|') === before) return false;
+    this.emit('decor', { tankId, slot, item: itemId });
+    return true;
+  }
+
   addFish(tankId, speciesId, stage = 'adult', force = false) {
     const setup = this.setups[tankId];
     const spec = SPECIES[speciesId];
@@ -75,7 +99,10 @@ export default class GameState {
   snapshot() {
     const setups = {};
     for (const [id, setup] of Object.entries(this.setups)) {
-      setups[id] = { fish: setup.fish.map(({ id: fishId, species, stage }) => ({ id: fishId, species, stage })) };
+      setups[id] = {
+        fish: setup.fish.map(({ id: fishId, species, stage }) => ({ id: fishId, species, stage })),
+        decor: [...setup.decor],
+      };
     }
     return { version: VERSION, tank: this.current, setups };
   }

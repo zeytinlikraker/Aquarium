@@ -15,4 +15,17 @@ export function buildIconTextures(scene) {
       'wssssssssssw',
       'wwwwwwwwwwww',
     ], c));
+  makeTexture(scene, 'icon_decor', 12, 10, (p) =>
+    drawMap(p, [
+      'kkkkkkkkkkkk',
+      'wbbbbbbbbbbw',
+      'wbbbbbbbbbbw',
+      'wbgbbbbbbbbw',
+      'wbgbgbbbbbbw',
+      'wbgbgbbrrbbw',
+      'wbggggbrrrbw',
+      'wbbbbbbbbbbw',
+      'wssssssssssw',
+      'wwwwwwwwwwww',
+    ], { ...c, g: '#4a8f5a', r: '#7a7880' }));
 }

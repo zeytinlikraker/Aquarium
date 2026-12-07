@@ -57,7 +57,10 @@ test('unknown fields, tanks, species and stages are dropped', () => {
       atlantis: { fish: [] },
     },
   }));
-  assert.deepEqual(save, { version: 1, tank: 'freshwater', setups: { freshwater: { fish: [{ id: 1, species: 'guppy', stage: 'adult' }] } } });
+  assert.equal(save.version, 2);
+  assert.equal(save.tank, 'freshwater');
+  assert.deepEqual(save.setups.freshwater.fish, [{ id: 1, species: 'guppy', stage: 'adult' }]);
+  assert.equal(Object.keys(save.setups).length, 1);
 });
 
 test('an unknown current tank becomes none, and overfull tanks are trimmed', () => {
@@ -72,4 +75,58 @@ test('saving survives a storage that throws', () => {
   const state = new GameState();
   state.chooseTank('freshwater');
   assert.equal(new SaveManager(broken).save(state), false);
+});
+
+test('a version 1 save upgrades with default decor and keeps its fish', () => {
+  const v1 = JSON.stringify({ version: 1, tank: 'freshwater', setups: { freshwater: { fish: [{ id: 1, species: 'guppy', stage: 'adult' }] } } });
+  const state = new GameState(parseSave(v1));
+  assert.equal(state.current, 'freshwater');
+  assert.deepEqual(state.fishOf().map((f) => f.species), ['guppy']);
+  assert.deepEqual(state.decorOf(), ['grass', 'rock_big', 'bush', 'driftwood', 'sword', 'airstone']);
+});
+
+test('saved decor is cleaned: wrong tank items, unknown ids, duplicates of unique items', () => {
+  const save = parseSave(JSON.stringify({
+    version: 2,
+    tank: 'reef',
+    setups: { reef: { fish: [], decor: ['starfish', 'grass', 'airstone', 'airstone', 'bogus', 7, 'shipwreck', 'extra'] } },
+  }));
+  assert.deepEqual(save.setups.reef.decor, ['starfish', null, 'airstone', null, null, null]);
+});
+
+test('missing or malformed decor falls back to the tank defaults', () => {
+  const save = parseSave(JSON.stringify({ version: 2, tank: 'night', setups: { night: { fish: [], decor: 'nope' } } }));
+  assert.deepEqual(save.setups.night.decor, ['glow_plant', 'airstone', 'crystal', 'driftwood', 'glow_plant', 'lighthouse']);
+});
+
+test('new saves are written as version 2 with decor', () => {
+  const storage = fakeStorage();
+  const state = new GameState();
+  state.chooseTank('cold');
+  new SaveManager(storage).save(state);
+  const written = JSON.parse(storage.data[SAVE_KEY]);
+  assert.equal(written.version, 2);
+  assert.equal(written.setups.cold.decor.length, 6);
+});
+
+import { createState } from '../src/core/setup.js';
+
+test('createState autosaves tank, fish and decor changes and reloads them', () => {
+  const storage = fakeStorage();
+  const state = createState('', storage);
+  state.chooseTank('reef');
+  state.setDecor('reef', 0, 'starfish');
+  state.addFish('reef', 'guppy', 'adult', true);
+  const again = createState('', storage);
+  assert.equal(again.current, 'reef');
+  assert.equal(again.decorOf()[0], 'starfish');
+  assert.equal(again.fishOf().length, 0);
+});
+
+test('demo mode never touches storage', () => {
+  const storage = fakeStorage();
+  const state = createState('?demo=reef', storage);
+  assert.equal(state.current, 'reef');
+  state.setDecor('reef', 0, 'starfish');
+  assert.equal(storage.data[SAVE_KEY], undefined);
 });

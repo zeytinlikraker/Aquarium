@@ -24,6 +24,6 @@ export function createState(search, storage) {
   }
   const manager = new SaveManager(storage);
   const state = new GameState(manager.load());
-  for (const event of ['tank', 'fish']) state.on(event, () => manager.save(state));
+  for (const event of ['tank', 'fish', 'decor']) state.on(event, () => manager.save(state));
   return state;
 }

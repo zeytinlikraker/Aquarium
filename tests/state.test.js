@@ -88,3 +88,50 @@ test('snapshot round-trips through a new state', () => {
   assert.deepEqual(copy.fishOf(), state.fishOf());
   assert.equal(copy.addFish('freshwater', 'betta').id, state.fishOf().at(-1).id + 1);
 });
+
+test('each tank starts with its default decor and keeps changes separately', () => {
+  const state = new GameState();
+  state.chooseTank('freshwater');
+  assert.deepEqual(state.decorOf(), ['grass', 'rock_big', 'bush', 'driftwood', 'sword', 'airstone']);
+  assert.ok(state.setDecor('freshwater', 0, 'rock_small'));
+  state.chooseTank('reef');
+  assert.equal(state.decorOf()[0], 'shipwreck');
+  state.chooseTank('freshwater');
+  assert.equal(state.decorOf()[0], 'rock_small');
+});
+
+test('setDecor validates slot and tank and emits only on real changes', () => {
+  const state = new GameState();
+  state.chooseTank('reef');
+  const seen = [];
+  state.on('decor', (e) => seen.push(e));
+  assert.ok(!state.setDecor('reef', 6, 'starfish'));
+  assert.ok(!state.setDecor('reef', -1, 'starfish'));
+  assert.ok(!state.setDecor('reef', 1.5, 'starfish'));
+  assert.ok(!state.setDecor('reef', 0, 'grass'));
+  assert.ok(!state.setDecor('reef', 0, 'nothing'));
+  assert.ok(!state.setDecor('night', 0, 'crystal'));
+  assert.ok(!state.setDecor('reef', 0, 'shipwreck'));
+  assert.ok(state.setDecor('reef', 0, 'starfish'));
+  assert.ok(state.setDecor('reef', 0, null));
+  assert.deepEqual(seen, [{ tankId: 'reef', slot: 0, item: 'starfish' }, { tankId: 'reef', slot: 0, item: null }]);
+});
+
+test('unique decor such as the air stone moves instead of duplicating', () => {
+  const state = new GameState();
+  state.chooseTank('freshwater');
+  assert.equal(state.decorOf()[5], 'airstone');
+  assert.ok(state.setDecor('freshwater', 1, 'airstone'));
+  assert.equal(state.decorOf()[5], null);
+  assert.equal(state.decorOf().filter((id) => id === 'airstone').length, 1);
+  assert.ok(state.setDecor('freshwater', 2, 'rock_small'));
+  assert.ok(state.setDecor('freshwater', 3, 'rock_small'));
+});
+
+test('decor survives a snapshot round trip', () => {
+  const state = new GameState();
+  state.chooseTank('cold');
+  state.setDecor('cold', 4, 'lantern');
+  const copy = new GameState(JSON.parse(JSON.stringify(state.snapshot())));
+  assert.deepEqual(copy.decorOf('cold'), state.decorOf('cold'));
+});

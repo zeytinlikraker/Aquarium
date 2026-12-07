@@ -120,3 +120,43 @@ body {
   font-size: 10px;
   color: #e0c36a;
 }
+
+.decor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.panel .decor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  background: #102731;
+}
+
+.panel .decor-card.current {
+  border-color: #e0c36a;
+}
+
+.decor-preview {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+}
+
+.decor-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font-size: 26px;
+  color: #6f98a2;
+}
+
+.decor-name {
+  font-size: 11px;
+  text-align: center;
+}

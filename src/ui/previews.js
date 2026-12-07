@@ -1,5 +1,6 @@
 import { TANKS } from '../data/tanks.js';
 import { fishKey } from '../art/fish.js';
+import { DECOR, DECOR_IDS, decorKey } from '../data/decor.js';
 
 const W = 164;
 const H = 110;
@@ -27,6 +28,28 @@ export function buildTankPreviews(scene) {
       ctx.drawImage(img, d.x, H - SAND + 6 - img.height / 2, img.width / 2, img.height / 2);
     }
     previews[tank.id] = canvas.toDataURL();
+  }
+  return previews;
+}
+
+const BOX = 52;
+
+export function buildDecorPreviews(scene) {
+  const previews = {};
+  for (const id of DECOR_IDS) {
+    const img = scene.textures.get(decorKey(id, 0)).getSourceImage();
+    const cropTop = DECOR[id].previewCrop === 'top';
+    const sh = cropTop ? Math.min(img.height, 120) : img.height;
+    const scale = Math.min(1, BOX / Math.max(img.width, sh));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(sh * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = BOX;
+    canvas.height = BOX;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, img.width, sh, Math.round((BOX - w) / 2), BOX - h, w, h);
+    previews[id] = canvas.toDataURL();
   }
   return previews;
 }

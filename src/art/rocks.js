@@ -2,7 +2,7 @@ import { makeTexture, ellipsePixels } from './pixel.js';
 import { PALETTE } from './palette.js';
 import { rng } from './random.js';
 
-function paintBlob(p, pixels, colors, rand, moss) {
+export function paintBlob(p, pixels, colors, rand, moss) {
   const pts = [...pixels.values()];
   const xs = pts.map((q) => q[0]);
   const ys = pts.map((q) => q[1]);

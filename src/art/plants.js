@@ -4,7 +4,7 @@ import { PALETTE } from './palette.js';
 export const PLANT_FRAMES = 4;
 const G = PALETTE.green;
 
-function blade(p, { x, base, h, lean, sway, widthAt, mid, dark, light }) {
+export function blade(p, { x, base, h, lean, sway, widthAt, mid, dark, light }) {
   for (let i = 0; i <= h; i++) {
     const t = i / h;
     const cx = Math.round(x + lean * t + sway * t * t);

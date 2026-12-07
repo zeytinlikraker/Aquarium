@@ -1,5 +1,6 @@
 import { TANKS } from '../data/tanks.js';
 import { SPECIES, STAGES, TANK_CAPACITY } from '../data/species.js';
+import { DECOR, SLOT_COUNT } from '../data/decor.js';
 import { VERSION } from './GameState.js';
 
 export const SAVE_KEY = 'aquarium_save';
@@ -21,6 +22,18 @@ function cleanFish(list, tankId) {
   return out;
 }
 
+function cleanDecor(list, tankId) {
+  if (!Array.isArray(list)) return undefined;
+  const placed = new Set();
+  return Array.from({ length: SLOT_COUNT }, (_, i) => {
+    const id = list[i];
+    const item = typeof id === 'string' ? DECOR[id] : null;
+    if (!item || !item.tanks.includes(tankId) || (item.unique && placed.has(id))) return null;
+    placed.add(id);
+    return id;
+  });
+}
+
 export function parseSave(raw) {
   let data;
   try {
@@ -32,7 +45,9 @@ export function parseSave(raw) {
   const setups = {};
   for (const id of Object.keys(TANKS)) {
     const setup = data.setups?.[id];
-    if (setup && typeof setup === 'object') setups[id] = { fish: cleanFish(setup.fish, id) };
+    if (setup && typeof setup === 'object') {
+      setups[id] = { fish: cleanFish(setup.fish, id), decor: cleanDecor(setup.decor, id) ?? [...TANKS[id].defaultDecor] };
+    }
   }
   const tank = typeof data.tank === 'string' && TANKS[data.tank] ? data.tank : null;
   return { version: VERSION, tank, setups };

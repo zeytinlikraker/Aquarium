@@ -5,6 +5,11 @@ import { buildRockTextures } from '../art/rocks.js';
 import { buildBubbleTextures, buildFlakeTextures } from '../art/bubbles.js';
 import { buildFishTextures } from '../art/fish.js';
 import { buildIconTextures } from '../art/icons.js';
+import { buildReefDecorTextures } from '../art/reefDecor.js';
+import { buildColdDecorTextures } from '../art/coldDecor.js';
+import { buildNightDecorTextures } from '../art/nightDecor.js';
+import { buildGlowTextures } from '../art/glow.js';
+import { buildSlotTextures } from '../art/slots.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -20,6 +25,11 @@ export default class BootScene extends Phaser.Scene {
     buildFlakeTextures(this);
     buildFishTextures(this);
     buildIconTextures(this);
+    buildReefDecorTextures(this);
+    buildColdDecorTextures(this);
+    buildNightDecorTextures(this);
+    buildGlowTextures(this);
+    buildSlotTextures(this);
     this.scene.start('AquariumScene');
   }
 }

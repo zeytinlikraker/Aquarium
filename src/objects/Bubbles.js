@@ -3,10 +3,9 @@ import { PX } from '../art/pixel.js';
 const MAX = 24;
 
 export default class Bubbles {
-  constructor(scene, { x, y, top }) {
+  constructor(scene, { source, top }) {
     this.scene = scene;
-    this.x = x;
-    this.y = y;
+    this.source = source;
     this.top = top;
     this.active = [];
     this.wait = 600;
@@ -15,14 +14,15 @@ export default class Bubbles {
   }
 
   spawn() {
-    if (this.active.length >= MAX) return;
+    const origin = this.source();
+    if (!origin || this.active.length >= MAX) return;
     const roll = Math.random();
     const key = roll < 0.45 ? 'bubble_xs' : roll < 0.85 ? 'bubble_s' : 'bubble_m';
     const image = this.scene.add.image(0, 0, key).setDepth(11);
     this.active.push({
       image,
-      x0: this.x + Phaser.Math.Between(-1, 1),
-      y: this.y,
+      x0: origin.x + Phaser.Math.Between(-1, 1),
+      y: origin.y,
       vy: Phaser.Math.FloatBetween(14, 22),
       phase: Math.random() * Math.PI * 2,
       amp: Phaser.Math.FloatBetween(0.8, 2),
