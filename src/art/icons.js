@@ -28,4 +28,17 @@ export function buildIconTextures(scene) {
       'wssssssssssw',
       'wwwwwwwwwwww',
     ], { ...c, g: '#4a8f5a', r: '#7a7880' }));
+  makeTexture(scene, 'icon_fish', 12, 10, (p) =>
+    drawMap(p, [
+      'kkkkkkkkkkkk',
+      'wbbbbbbbbbbw',
+      'wbbbbbbbbbbw',
+      'wbboooobbbbw',
+      'wbooooookbbw',
+      'wbboooobbbbw',
+      'wbbboobbbbbw',
+      'wbbbbbbbbbbw',
+      'wssssssssssw',
+      'wwwwwwwwwwww',
+    ], c));
 }

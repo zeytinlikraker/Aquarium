@@ -11,8 +11,7 @@ export function capacityUsed(fish) {
 }
 
 function createSetup(tankId) {
-  const fish = TANKS[tankId].starters.map((species, i) => ({ id: i + 1, species, stage: 'adult' }));
-  return { nextId: fish.length + 1, fish, decor: [...TANKS[tankId].defaultDecor] };
+  return { nextId: 1, fish: [], decor: [...TANKS[tankId].defaultDecor] };
 }
 
 export default class GameState {
@@ -88,6 +87,20 @@ export default class GameState {
     setup.fish.push(fish);
     this.emit('fish', { action: 'added', tankId, fish });
     return fish;
+  }
+
+  removeFish(tankId, speciesId) {
+    const setup = this.setups[tankId];
+    if (!setup) return null;
+    const index = setup.fish.findLastIndex((f) => f.species === speciesId);
+    if (index < 0) return null;
+    const [fish] = setup.fish.splice(index, 1);
+    this.emit('fish', { action: 'removed', tankId, fish });
+    return fish;
+  }
+
+  countOf(speciesId, tankId = this.current) {
+    return this.fishOf(tankId).filter((f) => f.species === speciesId).length;
   }
 
   feed(tankId, x) {

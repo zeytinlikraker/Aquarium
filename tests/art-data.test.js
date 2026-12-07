@@ -18,6 +18,7 @@ test('every species has art with the required parts', () => {
   for (const id of SPECIES_IDS) {
     const art = FISH_ART[id];
     assert.ok(art, id);
+    if (art.jelly) continue;
     assert.ok(art.body.l > 0 && art.body.h > 0 && art.tail.l > 0 && art.tail.h > 0, id);
     assert.ok(art.colors.back && art.colors.base && art.colors.belly && art.colors.outline, id);
     assert.ok(art.eye.size === 1 || art.eye.size === 2, id);
@@ -33,13 +34,7 @@ test('every tank type is fully described', () => {
     for (const c of [tank.water.top, tank.water.bottom, tank.sand.light, tank.sand.mid, tank.sand.dark]) assert.match(c, hex);
     assert.ok(tank.rays.alpha > 0 && tank.rays.alpha < 0.3);
     assert.match(tank.rays.color, /^\d+, \d+, \d+$/);
-    let used = 0;
-    for (const species of tank.starters) {
-      assert.ok(SPECIES[species].tanks.includes(id), `${species} fits ${id}`);
-      used += SPECIES[species].capacity;
-    }
-    assert.ok(used <= TANK_CAPACITY);
-    for (const f of tank.previewFish) assert.ok(SPECIES[f.species]);
+    for (const f of tank.previewFish) assert.ok(SPECIES[f.species].tanks.includes(id), `${f.species} fits ${id}`);
     for (const d of tank.preview) assert.ok(d.x >= 0 && d.x < 164);
   }
 });
@@ -73,4 +68,12 @@ test('every tank has a valid default layout and its own catalog', () => {
     assert.ok(decorFor(id).length >= 6, `${id} has a catalog`);
   }
   assert.ok(decorFor('reef').includes('shipwreck') && !decorFor('reef').includes('grass'));
+});
+
+test('every tank has species to choose from and a species fits at least one tank', () => {
+  for (const id of TANK_IDS) assert.ok(SPECIES_IDS.filter((s) => SPECIES[s].tanks.includes(id)).length >= 5, id);
+  for (const spec of Object.values(SPECIES)) {
+    assert.ok(spec.tanks.length > 0 && spec.capacity >= 1 && spec.capacity <= TANK_CAPACITY, spec.id);
+    assert.ok(spec.zone[0] >= 0 && spec.zone[1] <= 1 && spec.zone[0] < spec.zone[1], spec.id);
+  }
 });

@@ -64,6 +64,10 @@ export default class Fish {
     this.place();
   }
 
+  destroy() {
+    this.image.destroy();
+  }
+
   get x() {
     return this.swimmer.x;
   }

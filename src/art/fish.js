@@ -2,6 +2,7 @@ import { makeTexture, ellipsePixels, drawMap } from './pixel.js';
 import { rng } from './random.js';
 import { SPECIES_IDS } from '../data/species.js';
 import { FISH_ART } from './fishArt.js';
+import { jellyLayout, paintJelly } from './jelly.js';
 
 export const FISH_FRAMES = 3;
 export const FISH_STAGES = ['fry', 'juvenile', 'adult'];
@@ -135,6 +136,11 @@ export function buildFishTextures(scene) {
   SPECIES_IDS.forEach((id, index) => {
     const art = FISH_ART[id];
     for (const stage of FISH_STAGES) {
+      if (art.jelly) {
+        const J = jellyLayout(stage);
+        for (let f = 0; f < FISH_FRAMES; f++) makeTexture(scene, fishKey(id, stage, f), J.w, J.h, (p) => paintJelly(p, stage, f, J));
+        continue;
+      }
       const L = layout(art, stage);
       for (let f = 0; f < FISH_FRAMES; f++) {
         makeTexture(scene, fishKey(id, stage, f), L.w, L.h, (p) => paint(p, art, stage, f, L, 100 + index));

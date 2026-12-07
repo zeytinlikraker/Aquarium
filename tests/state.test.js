@@ -9,12 +9,12 @@ test('a new game has no tank until one is chosen', () => {
   assert.deepEqual(state.fishOf(), []);
 });
 
-test('choosing a tank creates its setup with starter fish and emits once', () => {
+test('choosing a tank creates an empty setup and emits once', () => {
   const state = new GameState();
   const seen = [];
   state.on('tank', (e) => seen.push(e.id));
   assert.ok(state.chooseTank('freshwater'));
-  assert.deepEqual(state.fishOf().map((f) => f.species), ['guppy', 'guppy']);
+  assert.deepEqual(state.fishOf(), []);
   assert.ok(!state.chooseTank('freshwater'));
   assert.ok(!state.chooseTank('atlantis'));
   assert.deepEqual(seen, ['freshwater']);
@@ -23,11 +23,15 @@ test('choosing a tank creates its setup with starter fish and emits once', () =>
 test('each tank keeps its own fish when switching back and forth', () => {
   const state = new GameState();
   state.chooseTank('freshwater');
+  state.addFish('freshwater', 'guppy');
   state.addFish('freshwater', 'betta');
   state.chooseTank('night');
-  assert.deepEqual(state.fishOf().map((f) => f.species), ['neon_tetra', 'neon_tetra', 'neon_tetra']);
+  assert.deepEqual(state.fishOf(), []);
+  state.addFish('night', 'moon_jelly');
   state.chooseTank('freshwater');
-  assert.deepEqual(state.fishOf().map((f) => f.species), ['guppy', 'guppy', 'betta']);
+  assert.deepEqual(state.fishOf().map((f) => f.species), ['guppy', 'betta']);
+  state.chooseTank('night');
+  assert.deepEqual(state.fishOf().map((f) => f.species), ['moon_jelly']);
 });
 
 test('addFish assigns unique ids and emits an event', () => {
@@ -134,4 +138,35 @@ test('decor survives a snapshot round trip', () => {
   state.setDecor('cold', 4, 'lantern');
   const copy = new GameState(JSON.parse(JSON.stringify(state.snapshot())));
   assert.deepEqual(copy.decorOf('cold'), state.decorOf('cold'));
+});
+
+test('removeFish takes the newest of a species, emits, and frees capacity', () => {
+  const state = new GameState();
+  state.chooseTank('cold');
+  const a = state.addFish('cold', 'koi');
+  const b = state.addFish('cold', 'koi');
+  state.addFish('cold', 'goldfish');
+  const seen = [];
+  state.on('fish', (e) => seen.push(e.action));
+  assert.equal(state.countOf('koi'), 2);
+  assert.equal(state.removeFish('cold', 'koi').id, b.id);
+  assert.deepEqual(state.fishOf().map((f) => f.id), [a.id, 3]);
+  assert.equal(state.removeFish('cold', 'ryukin'), null);
+  assert.equal(state.removeFish('nowhere', 'koi'), null);
+  assert.deepEqual(seen, ['removed']);
+  for (let i = 0; i < 20; i++) state.addFish('cold', 'goldfish');
+  assert.equal(state.addFish('cold', 'goldfish'), null);
+  state.removeFish('cold', 'goldfish');
+  assert.ok(state.addFish('cold', 'goldfish'));
+});
+
+test('species stay in their own tank types', () => {
+  const state = new GameState();
+  state.chooseTank('reef');
+  assert.equal(state.addFish('reef', 'koi'), null);
+  assert.equal(state.addFish('reef', 'betta'), null);
+  assert.ok(state.addFish('reef', 'clownfish'));
+  state.chooseTank('night');
+  assert.ok(state.addFish('night', 'moon_jelly'));
+  assert.equal(state.addFish('freshwater', 'moon_jelly'), null);
 });

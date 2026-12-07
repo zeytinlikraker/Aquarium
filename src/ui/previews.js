@@ -1,6 +1,7 @@
 import { TANKS } from '../data/tanks.js';
 import { fishKey } from '../art/fish.js';
 import { DECOR, DECOR_IDS, decorKey } from '../data/decor.js';
+import { SPECIES_IDS } from '../data/species.js';
 
 const W = 164;
 const H = 110;
@@ -49,6 +50,26 @@ export function buildDecorPreviews(scene) {
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, img.width, sh, Math.round((BOX - w) / 2), BOX - h, w, h);
+    previews[id] = canvas.toDataURL();
+  }
+  return previews;
+}
+
+const FISH_BOX = { w: 48, h: 32 };
+
+export function buildFishPreviews(scene) {
+  const previews = {};
+  for (const id of SPECIES_IDS) {
+    const img = scene.textures.get(fishKey(id, 'adult', 1)).getSourceImage();
+    const scale = Math.min(1, FISH_BOX.w / (img.width / 2), FISH_BOX.h / (img.height / 2));
+    const w = Math.max(1, Math.round((img.width / 2) * scale));
+    const h = Math.max(1, Math.round((img.height / 2) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = FISH_BOX.w;
+    canvas.height = FISH_BOX.h;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, img.width, img.height, Math.round((FISH_BOX.w - w) / 2), Math.round((FISH_BOX.h - h) / 2), w, h);
     previews[id] = canvas.toDataURL();
   }
   return previews;

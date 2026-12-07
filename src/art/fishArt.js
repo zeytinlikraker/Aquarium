@@ -129,4 +129,178 @@ export const FISH_ART = {
       if (hr >= 2) put(Math.round(cx + bl * 0.22), Math.round(cy - bh * 0.42 - hr * 0.8), '#ffb0b0');
     },
   },
+
+  clownfish: {
+    body: { l: 14, h: 9 },
+    colors: { back: '#d8661c', base: '#f2892b', belly: '#f7a85a', outline: '#4a2008' },
+    tail: { l: 5, h: 8, type: 'fan', color: '#f2892b', edge: '#16121a' },
+    dorsal: { h: 4, u0: 0.2, u1: 0.8, shape: 'round', color: '#f2892b', edge: '#16121a' },
+    anal: { h: 3, u0: 0.4, u1: 0.75, shape: 'round', color: '#f2892b', edge: '#16121a' },
+    eye: { size: 1, x: 0.36 },
+    pattern({ put, has, ax, bl, h, scale }) {
+      const dark = scale >= 0.6;
+      for (const u of [0.66, 0.34]) {
+        const x0 = Math.round(ax + bl * u);
+        const width = scale >= 0.9 ? 2 : 1;
+        for (let y = 0; y < h; y++) {
+          for (let w = 0; w < width; w++) if (has(x0 + w, y)) put(x0 + w, y, '#f4f1e6');
+          if (dark && has(x0 - 1, y)) put(x0 - 1, y, '#16121a');
+          if (dark && has(x0 + width, y)) put(x0 + width, y, '#16121a');
+        }
+      }
+    },
+  },
+
+  blue_tang: {
+    body: { l: 16, h: 12 },
+    colors: { back: '#1f4fb8', base: '#2f78e0', belly: '#4a9af0', outline: '#14264f' },
+    tail: { l: 5, h: 10, type: 'fork', color: '#f2d23a', edge: '#c8a020' },
+    dorsal: { h: 4, u0: 0.15, u1: 0.85, shape: 'back', color: '#2f78e0', edge: '#14264f' },
+    anal: { h: 3, u0: 0.25, u1: 0.8, shape: 'back', color: '#2f78e0', edge: '#14264f' },
+    eye: { size: 1, x: 0.3 },
+    pattern({ put, body, cy, bh, bl, ax, scale }) {
+      if (scale < 0.5) return;
+      const reach = Math.max(1, Math.round(bh * 0.1));
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        const u = (x - ax) / bl;
+        if (u < 0.12 || u > 0.82) continue;
+        const wave = cy + Math.sin((x - ax) * 0.55) * bh * 0.13;
+        if (Math.abs(y - wave) <= reach - 0.4) put(x, y, '#0f1838');
+      }
+    },
+  },
+
+  yellow_tang: {
+    body: { l: 16, h: 12 },
+    colors: { back: '#e8c020', base: '#f6dc3a', belly: '#fbeb7a', outline: '#8a6a10' },
+    tail: { l: 5, h: 9, type: 'fan', color: '#f6dc3a', edge: '#c8a020' },
+    dorsal: { h: 4, u0: 0.12, u1: 0.88, shape: 'back', color: '#f6dc3a', edge: '#c8a020' },
+    anal: { h: 3, u0: 0.25, u1: 0.8, shape: 'back', color: '#f6dc3a', edge: '#c8a020' },
+    eye: { size: 1, x: 0.32 },
+    pattern({ put, body, cy, ax, scale }) {
+      if (scale < 0.9) return;
+      const x = ax + 1;
+      if (body.has(`${x},${cy}`)) put(x, cy, '#f4f1e6');
+    },
+  },
+
+  royal_gramma: {
+    body: { l: 12, h: 6 },
+    colors: { back: '#7a2fc0', base: '#a24ee8', belly: '#c486f0', outline: '#3a1560' },
+    tail: { l: 4, h: 6, type: 'fan', color: '#f4d23a', edge: '#c8a020' },
+    dorsal: { h: 3, u0: 0.2, u1: 0.7, shape: 'back', color: '#a24ee8', edge: '#5a2a90' },
+    anal: { h: 2, u0: 0.3, u1: 0.7, shape: 'back', color: '#f4d23a', edge: '#c8a020' },
+    eye: { size: 1, x: 0.34 },
+    pattern({ put, body, ax, bl, cy, bh }) {
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        if ((x - ax) / bl < 0.48) put(x, y, y < cy - bh * 0.1 ? '#d8b020' : '#f4d23a');
+      }
+    },
+  },
+
+  pufferfish: {
+    body: { l: 14, h: 13 },
+    colors: { back: '#b8985a', base: '#dcc088', belly: '#f4ebd0', outline: '#5a4524' },
+    tail: { l: 4, h: 6, type: 'fan', color: '#c8a868', edge: '#8a6c3c' },
+    dorsal: { h: 3, u0: 0.5, u1: 0.72, shape: 'round', color: '#c8a868', edge: '#8a6c3c' },
+    anal: { h: 3, u0: 0.5, u1: 0.72, shape: 'round', color: '#c8a868', edge: '#8a6c3c' },
+    eye: { size: 2, x: 0.3 },
+    pattern({ put, body, cy, scale, rand }) {
+      if (scale < 0.5) return;
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        if (y < cy + 1 && rand() < 0.09) put(x, y, '#6a5230');
+      }
+    },
+  },
+
+  goldfish: {
+    body: { l: 16, h: 9 },
+    colors: { back: '#d8541a', base: '#f2822a', belly: '#f8b060', outline: '#6a2a10' },
+    tail: { l: 9, h: 12, type: 'flow', color: '#f2822a', edge: '#c8541a', accent: '#f8a050' },
+    dorsal: { h: 5, u0: 0.2, u1: 0.6, shape: 'back', color: '#f2822a', edge: '#c8541a' },
+    anal: { h: 3, u0: 0.4, u1: 0.65, shape: 'back', color: '#f2822a', edge: '#c8541a' },
+    eye: { size: 1, x: 0.32 },
+  },
+
+  ryukin: {
+    body: { l: 13, h: 12 },
+    hump: 4,
+    colors: { back: '#c8281c', base: '#e84a30', belly: '#f6f0e4', outline: '#5a1410' },
+    tail: { l: 12, h: 16, type: 'flow', color: '#f4efe2', edge: '#e84a30', accent: '#f4a090' },
+    dorsal: { h: 8, u0: 0.1, u1: 0.7, shape: 'round', color: '#e84a30', edge: '#a02018' },
+    anal: { h: 5, u0: 0.2, u1: 0.6, shape: 'round', color: '#f4efe2', edge: '#e84a30' },
+    eye: { size: 1, x: 0.34 },
+    pattern({ put, body, ax, bl, cy, bh }) {
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        const u = (x - ax) / bl;
+        if (u > 0.25 && u < 0.7 && y > cy - bh * 0.12) put(x, y, '#f4efe2');
+      }
+    },
+  },
+
+  koi: {
+    body: { l: 22, h: 8 },
+    colors: { back: '#e8e4d8', base: '#f4f1e6', belly: '#fafaf2', outline: '#5a5a58' },
+    tail: { l: 7, h: 9, type: 'fan', color: '#f4f1e6', edge: '#c8c4b8' },
+    dorsal: { h: 3, u0: 0.3, u1: 0.55, shape: 'back', color: '#f0ece0', edge: '#c8c4b8' },
+    anal: { h: 2, u0: 0.4, u1: 0.6, shape: 'back', color: '#f0ece0', edge: '#c8c4b8' },
+    eye: { size: 1, x: 0.38 },
+    pattern({ put, body, ax, bl, cy, bh }) {
+      const patches = [
+        { u: 0.8, rx: 0.08, ry: 0.5, color: '#e8541c' },
+        { u: 0.46, rx: 0.14, ry: 0.55, color: '#e8541c' },
+        { u: 0.2, rx: 0.08, ry: 0.45, color: '#e8541c' },
+        { u: 0.62, rx: 0.05, ry: 0.28, color: '#1a1620' },
+        { u: 0.32, rx: 0.04, ry: 0.22, color: '#1a1620' },
+      ];
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        for (const patch of patches) {
+          const dx = (x - (ax + bl * patch.u)) / (bl * patch.rx);
+          const dy = (y - (cy - bh * 0.12)) / (bh * patch.ry);
+          if (dx * dx + dy * dy <= 1) put(x, y, patch.color);
+        }
+      }
+    },
+  },
+
+  weather_loach: {
+    body: { l: 24, h: 5 },
+    colors: { back: '#6a5a44', base: '#a89470', belly: '#d8c8a0', outline: '#3a2e20' },
+    tail: { l: 4, h: 5, type: 'fan', color: '#8a7a58', edge: '#5a4a34' },
+    dorsal: { h: 2, u0: 0.4, u1: 0.62, shape: 'back', color: '#8a7a58', edge: '#5a4a34' },
+    anal: { h: 2, u0: 0.55, u1: 0.72, shape: 'back', color: '#8a7a58', edge: '#5a4a34' },
+    eye: { size: 1, x: 0.4 },
+    pattern({ put, body, cy, scale, rand, maxY, ax, bl }) {
+      if (scale < 0.5) return;
+      for (const key of body.keys()) {
+        const [x, y] = key.split(',').map(Number);
+        if (y <= cy && rand() < 0.14) put(x, y, '#4a3c2a');
+      }
+      if (scale < 0.9) return;
+      const snout = Math.round(ax + bl);
+      const y = maxY[snout - 1] ?? cy + 1;
+      put(snout, y, '#3a2e20');
+      put(snout + 1, y + 1, '#3a2e20');
+    },
+  },
+
+  minnow: {
+    body: { l: 12, h: 4 },
+    colors: { back: '#4a5a40', base: '#aab8b0', belly: '#e8eee8', outline: '#2c3a32' },
+    tail: { l: 4, h: 5, type: 'fork', color: '#b8c4bc', edge: '#7a8a82' },
+    dorsal: { h: 2, u0: 0.35, u1: 0.55, shape: 'back', color: '#98a8a0', edge: '#66766e' },
+    eye: { size: 1, x: 0.34 },
+    pattern({ put, body, cy, ax, bl }) {
+      for (let x = Math.round(ax + bl * 0.1); x <= Math.round(ax + bl * 0.92); x++) {
+        if (body.has(`${x},${cy}`)) put(x, cy, '#3a4a50');
+      }
+    },
+  },
+
+  moon_jelly: { jelly: true },
 };

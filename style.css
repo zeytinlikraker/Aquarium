@@ -160,3 +160,78 @@ body {
   font-size: 11px;
   text-align: center;
 }
+
+.fish-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fish-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto 24px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: #102731;
+}
+
+.fish-preview {
+  width: 72px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.fish-name {
+  font-size: 12px;
+}
+
+.fish-qty {
+  text-align: center;
+}
+
+.panel .fish-step {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.panel .fish-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fish-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.cap-head {
+  display: flex;
+  justify-content: space-between;
+  color: #9bbcc4;
+}
+
+.cap-note {
+  color: #e0c36a;
+}
+
+.cap-bar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+  padding: 3px;
+  background: #0c1a21;
+}
+
+.cap-seg {
+  height: 10px;
+  background: #1b3a46;
+}
+
+.cap-seg.filled {
+  background: #5cc8c0;
+}

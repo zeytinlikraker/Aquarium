@@ -18,7 +18,7 @@ export default class FishTank {
 
     state.fishOf(tankId).forEach((record) => this.add(record));
     const unsubscribe = [
-      state.on('fish', (e) => e.tankId === tankId && this.add(e.fish)),
+      state.on('fish', (e) => e.tankId === tankId && (e.action === 'removed' ? this.remove(e.fish) : this.add(e.fish))),
       state.on('food', (e) => e.tankId === tankId && this.drop(e.x)),
     ];
     const onPointer = (pointer) => this.onPointer(pointer);
@@ -33,6 +33,13 @@ export default class FishTank {
 
   add(record) {
     this.fish.push(new Fish(this.scene, record));
+  }
+
+  remove(record) {
+    const index = this.fish.findIndex((f) => f.record.id === record.id);
+    if (index < 0) return;
+    this.fish[index].destroy();
+    this.fish.splice(index, 1);
   }
 
   onPointer(pointer) {
