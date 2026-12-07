@@ -1,0 +1,68 @@
+export const TANKS = {
+  freshwater: {
+    id: 'freshwater',
+    water: { top: '#4b9aa0', bottom: '#1b4a5c' },
+    sand: { light: '#d9c28f', mid: '#c3aa79', dark: '#98835c' },
+    rays: { color: '235, 252, 255', alpha: 0.08 },
+    airstone: { x: 74, y: 163 },
+    starters: ['guppy', 'guppy'],
+    decor: [
+      { type: 'grass', x: 32, y: 157, layer: 'back', flip: true },
+      { type: 'grass', x: 66, y: 156, layer: 'back' },
+      { type: 'bush', x: 106, y: 155, layer: 'back' },
+      { type: 'sword', x: 146, y: 159, layer: 'back' },
+      { type: 'rock_big', x: 40, y: 165, layer: 'mid' },
+      { type: 'driftwood', x: 122, y: 165, layer: 'mid' },
+      { type: 'rock_small', x: 156, y: 168, layer: 'front' },
+    ],
+    preview: [{ key: 'plant_grass_0', x: 18 }, { key: 'rock_big', x: 56 }, { key: 'plant_sword_0', x: 112 }],
+    previewFish: [{ species: 'guppy', x: 60, y: 30 }, { species: 'neon_tetra', x: 100, y: 52 }],
+  },
+  reef: {
+    id: 'reef',
+    water: { top: '#46b7c9', bottom: '#1c5f86' },
+    sand: { light: '#f1e8d4', mid: '#ddd2ba', dark: '#bcb199' },
+    rays: { color: '255, 250, 225', alpha: 0.1 },
+    airstone: { x: 74, y: 163 },
+    starters: [],
+    decor: [
+      { type: 'rock_big', x: 42, y: 165, layer: 'mid' },
+      { type: 'rock_small', x: 104, y: 168, layer: 'front' },
+      { type: 'rock_small', x: 150, y: 166, layer: 'mid' },
+    ],
+    preview: [{ key: 'rock_big', x: 20 }, { key: 'rock_small', x: 100 }, { key: 'rock_small', x: 130 }],
+    previewFish: [{ species: 'betta', x: 70, y: 36 }],
+  },
+  cold: {
+    id: 'cold',
+    water: { top: '#6aa88a', bottom: '#2a5a4c' },
+    sand: { light: '#b0a89a', mid: '#948c7f', dark: '#73695e' },
+    rays: { color: '230, 255, 235', alpha: 0.08 },
+    airstone: { x: 74, y: 163 },
+    starters: [],
+    decor: [
+      { type: 'grass', x: 28, y: 157, layer: 'back', flip: true },
+      { type: 'rock_big', x: 88, y: 165, layer: 'mid' },
+      { type: 'sword', x: 142, y: 159, layer: 'back' },
+    ],
+    preview: [{ key: 'plant_grass_0', x: 12 }, { key: 'rock_big', x: 64 }, { key: 'plant_sword_0', x: 114 }],
+    previewFish: [{ species: 'flowerhorn', x: 60, y: 30 }],
+  },
+  night: {
+    id: 'night',
+    water: { top: '#24456b', bottom: '#0a1530' },
+    sand: { light: '#5a6082', mid: '#474c68', dark: '#363a50' },
+    rays: { color: '150, 200, 255', alpha: 0.07 },
+    airstone: { x: 74, y: 163 },
+    starters: ['neon_tetra', 'neon_tetra', 'neon_tetra'],
+    decor: [
+      { type: 'bush', x: 40, y: 155, layer: 'back' },
+      { type: 'driftwood', x: 110, y: 165, layer: 'mid' },
+      { type: 'rock_small', x: 150, y: 168, layer: 'front' },
+    ],
+    preview: [{ key: 'plant_bush_0', x: 14 }, { key: 'driftwood', x: 74 }, { key: 'rock_small', x: 134 }],
+    previewFish: [{ species: 'neon_tetra', x: 50, y: 40 }, { species: 'neon_tetra', x: 90, y: 28 }, { species: 'neon_tetra', x: 116, y: 50 }],
+  },
+};
+
+export const TANK_IDS = Object.keys(TANKS);

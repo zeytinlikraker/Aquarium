@@ -1,0 +1,85 @@
+import { PX } from '../art/pixel.js';
+import { TANK } from '../art/layout.js';
+import { FOOD, createPinch, stepFlakes, nearestFlake, canEat } from '../systems/food.js';
+import Fish from './Fish.js';
+
+const FLOOR = TANK.sandTop + 3;
+const DROP_COOLDOWN = 350;
+
+export default class FishTank {
+  constructor(scene, state, tankId) {
+    this.scene = scene;
+    this.state = state;
+    this.tankId = tankId;
+    this.fish = [];
+    this.flakes = [];
+    this.sprites = new Map();
+    this.lastDrop = -Infinity;
+
+    state.fishOf(tankId).forEach((record) => this.add(record));
+    const unsubscribe = [
+      state.on('fish', (e) => e.tankId === tankId && this.add(e.fish)),
+      state.on('food', (e) => e.tankId === tankId && this.drop(e.x)),
+    ];
+    const onPointer = (pointer) => this.onPointer(pointer);
+    scene.input.on('pointerdown', onPointer);
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      unsubscribe.forEach((off) => off());
+      scene.input.off('pointerdown', onPointer);
+      scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    });
+  }
+
+  add(record) {
+    this.fish.push(new Fish(this.scene, record));
+  }
+
+  onPointer(pointer) {
+    const w = TANK.water;
+    const x = pointer.x / PX;
+    const y = pointer.y / PX;
+    if (x < w.x || x > w.x + w.w || y < TANK.glass.y || y > w.y + w.h) return;
+    if (this.scene.time.now - this.lastDrop < DROP_COOLDOWN) return;
+    this.lastDrop = this.scene.time.now;
+    this.state.feed(this.tankId, x);
+  }
+
+  drop(x) {
+    const room = FOOD.max - this.flakes.length;
+    if (room <= 0) return;
+    const created = createPinch(x, TANK.surfaceY + 2, Math.random, Math.min(FOOD.pinch, room));
+    for (const flake of created) {
+      this.sprites.set(flake, this.scene.add.image(0, 0, Math.random() < 0.6 ? 'flake_a' : 'flake_b').setDepth(11));
+    }
+    this.flakes.push(...created);
+  }
+
+  update(time, delta) {
+    for (const fish of this.fish) {
+      if (fish.egg) continue;
+      const leader = fish.spec.school ? this.fish.find((o) => o !== fish && !o.egg && o.spec === fish.spec) : null;
+      const target = nearestFlake(this.flakes, fish.x, fish.y);
+      let food = target;
+      if (target && canEat(fish, target)) {
+        this.flakes = this.flakes.filter((f) => f !== target);
+        this.sprites.get(target)?.destroy();
+        this.sprites.delete(target);
+        this.state.emit('ate', { tankId: this.tankId, fishId: fish.record.id });
+        food = null;
+      }
+      fish.update(delta, { leader, food });
+    }
+
+    this.flakes = stepFlakes(this.flakes, delta / 1000, FLOOR);
+    for (const [flake, sprite] of this.sprites) {
+      if (!this.flakes.includes(flake)) {
+        sprite.destroy();
+        this.sprites.delete(flake);
+        continue;
+      }
+      sprite.setPosition(Math.round(flake.x) * PX, Math.round(flake.y) * PX);
+      sprite.setAlpha(flake.settled ? Math.min(1, FOOD.settleLife - flake.life) : 1);
+    }
+  }
+}

@@ -3,6 +3,8 @@ import { PALETTE } from './art/palette.js';
 import { t } from './i18n/index.js';
 import BootScene from './scenes/BootScene.js';
 import AquariumScene from './scenes/AquariumScene.js';
+import { createState, safeStorage } from './core/setup.js';
+import Overlay from './ui/Overlay.js';
 
 document.title = t('game.title');
 
@@ -19,6 +21,12 @@ new Phaser.Game({
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  callbacks: {
+    preBoot: (game) => {
+      game.registry.set('state', createState(location.search, safeStorage()));
+      game.registry.set('overlay', new Overlay(document.getElementById('game-wrapper')));
+    },
   },
   scene: [BootScene, AquariumScene],
 });

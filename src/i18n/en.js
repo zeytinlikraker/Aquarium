@@ -1,3 +1,16 @@
 export default {
   'game.title': 'Aquarium',
+  'ui.chooseTank': 'Choose your tank',
+  'ui.chooseTankHint': 'Pick a style to begin. You can change it any time.',
+  'ui.changeTankHint': 'Each tank keeps its own decor and fish.',
+  'ui.current': 'Current',
+  'ui.close': 'Close',
+  'tank.freshwater.name': 'Freshwater',
+  'tank.freshwater.desc': 'Planted, calm and green.',
+  'tank.reef.name': 'Tropical Reef',
+  'tank.reef.desc': 'Bright blue water and white sand.',
+  'tank.cold.name': 'Cold Water',
+  'tank.cold.desc': 'Clear green, like a quiet pond.',
+  'tank.night.name': 'Night Tank',
+  'tank.night.desc': 'Deep dark water with a soft glow.',
 };

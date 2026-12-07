@@ -29,3 +29,94 @@ body {
   user-select: none;
   touch-action: manipulation;
 }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 12, 18, 0.6);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.panel {
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #14303b;
+  border: 3px solid #3f7f8c;
+  box-shadow: 0 0 0 3px #0c1a21;
+  color: #e6f1f2;
+  font-size: 13px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  text-align: center;
+}
+
+.panel .hint {
+  font-size: 12px;
+  text-align: center;
+  color: #9bbcc4;
+}
+
+.panel button {
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: #1f4a58;
+  border: 2px solid #2d6a7a;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #2b6070;
+}
+
+.tank-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.panel .tank-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  text-align: left;
+  background: #102731;
+}
+
+.panel .tank-card.current {
+  border-color: #e0c36a;
+}
+
+.tank-preview {
+  width: 100%;
+  image-rendering: pixelated;
+  border: 2px solid #0c1a21;
+}
+
+.tank-name {
+  font-weight: bold;
+}
+
+.tank-desc {
+  font-size: 11px;
+  color: #9bbcc4;
+}
+
+.tank-tag {
+  font-size: 10px;
+  color: #e0c36a;
+}
