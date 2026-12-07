@@ -32,6 +32,7 @@ export default {
   'ui.settings': 'Settings',
   'ui.volume': 'Volume',
   'ui.dim': 'Dimness',
+  'ui.music': 'Lofi music',
   'ui.sceneTime': 'Scene time',
   'ui.sceneTimeHint': 'Auto follows your clock.',
   'time.auto': 'Auto',

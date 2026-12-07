@@ -29,6 +29,7 @@ export function openSettingsPanel({ overlay, settings }) {
     el('h2', {}, t('ui.settings')),
     slider('volume', 'ui.volume'),
     slider('dim', 'ui.dim'),
+    slider('music', 'ui.music'),
     el(
       'div',
       { class: 'setting' },

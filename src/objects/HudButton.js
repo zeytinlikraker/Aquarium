@@ -18,7 +18,10 @@ export default class HudButton {
     this.active = false;
     this.image.on('pointerover', () => this.image.setAlpha(1));
     this.image.on('pointerout', () => this.image.setAlpha(this.active ? 1 : 0.85));
-    this.image.on('pointerdown', onClick);
+    this.image.on('pointerdown', () => {
+      scene.registry.get('audio')?.click();
+      onClick();
+    });
   }
 
   setActive(active) {

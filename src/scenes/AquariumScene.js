@@ -62,7 +62,10 @@ export default class AquariumScene extends Phaser.Scene {
 
     new CornerButton(this, 'icon_settings', 162, 2, () => openSettingsPanel({ overlay: this.overlay, settings: this.settings }));
 
+    const audio = this.registry.get('audio');
     const offs = [
+      this.state.on('food', () => audio?.plip()),
+      this.state.on('ate', () => audio?.eat()),
       this.state.on('tank', () => {
         this.overlay.hide();
         this.scene.restart();

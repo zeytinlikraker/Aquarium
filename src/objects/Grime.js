@@ -44,6 +44,8 @@ export default class Grime {
     const g = TANK.glass;
     const start = this.shown;
     const sponge = scene.add.image(0, 0, 'sponge').setDepth(22);
+    const audio = scene.registry.get('audio');
+    audio?.wipe(SWEEP_MS / 1000, PASSES);
     const progress = { p: 0 };
     const trail = scene.time.addEvent({
       delay: 140,
@@ -72,6 +74,7 @@ export default class Grime {
         trail.remove();
         scene.tweens.add({ targets: sponge, alpha: 0, duration: 300, onComplete: () => sponge.destroy() });
         this.state.cleanTank(this.tankId);
+        audio?.chime();
         this.cleaning = false;
       },
     });

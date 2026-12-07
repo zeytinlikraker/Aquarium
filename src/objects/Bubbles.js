@@ -19,6 +19,7 @@ export default class Bubbles {
     const roll = Math.random();
     const key = roll < 0.45 ? 'bubble_xs' : roll < 0.85 ? 'bubble_s' : 'bubble_m';
     const image = this.scene.add.image(0, 0, key).setDepth(11);
+    this.scene.registry.get('audio')?.bubble();
     this.active.push({
       image,
       x0: origin.x + Phaser.Math.Between(-1, 1),
