@@ -6,7 +6,9 @@ There are no coins, no timers to beat and no penalties. Fish never die; a tired 
 
 ## Play
 
-Open it in any modern browser on GitHub Pages. Phaser is loaded from a CDN, so there is nothing to install or build.
+**<https://zeytinlikraker.github.io/Aquarium/>**
+
+Open it in any modern browser. Phaser is loaded from a CDN, so there is nothing to install or build.
 
 ## How it works
 
