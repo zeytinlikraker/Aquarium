@@ -115,22 +115,15 @@ import { createState } from '../src/core/setup.js';
 
 test('createState autosaves tank, fish and decor changes and reloads them', () => {
   const storage = fakeStorage();
-  const state = createState('', storage);
+  const state = createState(storage);
   state.chooseTank('reef');
   state.setDecor('reef', 0, 'starfish');
-  state.addFish('reef', 'guppy', 'adult', true);
-  const again = createState('', storage);
+  state.setups.reef.fish.push({ id: 99, species: 'guppy', stage: 'adult' });
+  state.emit('fish', { action: 'added', tankId: 'reef' });
+  const again = createState(storage);
   assert.equal(again.current, 'reef');
   assert.equal(again.decorOf()[0], 'starfish');
   assert.equal(again.fishOf().length, 0);
-});
-
-test('demo mode never touches storage', () => {
-  const storage = fakeStorage();
-  const state = createState('?demo=reef', storage);
-  assert.equal(state.current, 'reef');
-  state.setDecor('reef', 0, 'starfish');
-  assert.equal(storage.data[SAVE_KEY], undefined);
 });
 
 test('care values load, are clamped, and old saves start full', () => {
@@ -156,13 +149,13 @@ test('time away dirties and starves the current tank, with a floor', () => {
   const manager = new SaveManager(storage);
   const raw = JSON.parse(JSON.stringify(state.snapshot(Date.now() - 3 * 3600 * 1000)));
   storage.data[SAVE_KEY] = JSON.stringify(raw);
-  const back = createState('', storage);
+  const back = createState(storage);
   const care = back.careOf();
   assert.ok(care.food < state.careOf().food - 0.5, 'three hours away eats most of the food');
   assert.ok(care.food >= 0.15 && care.clean >= 0.15);
   raw.savedAt = Date.now() - 400 * 3600 * 1000;
   storage.data[SAVE_KEY] = JSON.stringify(raw);
-  const long = createState('', storage).careOf();
+  const long = createState(storage).careOf();
   assert.equal(long.food, 0.15);
   assert.ok(manager);
 });

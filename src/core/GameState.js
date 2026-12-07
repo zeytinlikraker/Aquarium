@@ -140,14 +140,12 @@ export default class GameState {
     return true;
   }
 
-  addFish(tankId, speciesId, stage = 'adult', force = false) {
+  addFish(tankId, speciesId, stage = 'adult') {
     const setup = this.setups[tankId];
     const spec = SPECIES[speciesId];
     if (!setup || !spec) return null;
-    if (!force) {
-      if (!spec.tanks.includes(tankId)) return null;
-      if (capacityUsed(setup.fish) + spec.capacity > TANK_CAPACITY) return null;
-    }
+    if (!spec.tanks.includes(tankId)) return null;
+    if (capacityUsed(setup.fish) + spec.capacity > TANK_CAPACITY) return null;
     const fish = { id: setup.nextId++, species: speciesId, stage };
     setup.fish.push(fish);
     this.emit('fish', { action: 'added', tankId, fish });

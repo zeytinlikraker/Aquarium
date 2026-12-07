@@ -29,7 +29,7 @@ new Phaser.Game({
   callbacks: {
     preBoot: (game) => {
       const storage = safeStorage();
-      const state = createState(location.search, storage);
+      const state = createState(storage);
       game.registry.set('state', state);
       watchTitle(state);
       const settings = new Settings(storage);

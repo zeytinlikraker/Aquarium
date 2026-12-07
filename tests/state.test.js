@@ -52,16 +52,14 @@ test('species only live in tanks they belong to', () => {
   const state = new GameState();
   state.chooseTank('reef');
   assert.equal(state.addFish('reef', 'guppy'), null);
-  assert.ok(state.addFish('reef', 'guppy', 'adult', true));
 });
 
-test('capacity is enforced unless forced', () => {
+test('capacity is enforced', () => {
   const state = new GameState();
   state.chooseTank('freshwater');
   while (state.addFish('freshwater', 'flowerhorn'));
   assert.ok(capacityUsed(state.fishOf()) <= TANK_CAPACITY);
   assert.equal(state.addFish('freshwater', 'guppy'), null);
-  assert.ok(state.addFish('freshwater', 'guppy', 'adult', true));
 });
 
 test('listeners can be removed with the returned function', () => {

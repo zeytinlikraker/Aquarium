@@ -1,7 +1,5 @@
 import GameState from './GameState.js';
 import SaveManager from './SaveManager.js';
-import { TANKS } from '../data/tanks.js';
-import { SPECIES, SPECIES_IDS, STAGES } from '../data/species.js';
 
 export function safeStorage() {
   try {
@@ -30,18 +28,7 @@ function watchVisibility(state, manager) {
   window.addEventListener('pagehide', () => manager.save(state));
 }
 
-export function createState(search, storage) {
-  const params = new URLSearchParams(search);
-  if (params.has('demo')) {
-    const tank = TANKS[params.get('demo')] ? params.get('demo') : 'freshwater';
-    const state = new GameState();
-    state.chooseTank(tank);
-    for (const id of SPECIES_IDS) {
-      if (!SPECIES[id].tanks.includes(tank)) continue;
-      for (const stage of STAGES) state.addFish(tank, id, stage, true);
-    }
-    return state;
-  }
+export function createState(storage) {
   const manager = new SaveManager(storage);
   const save = manager.load();
   const state = new GameState(save);
